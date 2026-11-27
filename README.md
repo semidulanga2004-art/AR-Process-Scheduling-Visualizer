@@ -38,6 +38,7 @@ The initial foundations of the application and core learning environments have b
 - Unity
 - C#
 - Augmented Reality (AR Foundation)
+- Blender
 - Universal Render Pipeline (URP)
 - Android
 
