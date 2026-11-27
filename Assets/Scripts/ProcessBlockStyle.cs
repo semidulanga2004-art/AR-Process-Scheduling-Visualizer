@@ -15,6 +15,11 @@ public static class ProcessBlockStyle
 
     private static Material[] materials;
 
+    public static Color GetProcessColor(int index)
+    {
+        return processColors[index % processColors.Length];
+    }
+
     public static void Apply(
         GameObject block,
         int index,
@@ -51,13 +56,13 @@ public static class ProcessBlockStyle
 
                 Material mat = new Material(shader);
 
-                mat.color = processColors[colorIndex];
+                mat.color = GetProcessColor(colorIndex);
 
                 if (mat.HasProperty("_BaseColor"))
-                    mat.SetColor("_BaseColor", processColors[colorIndex]);
+                    mat.SetColor("_BaseColor", GetProcessColor(colorIndex));
 
                 if (mat.HasProperty("_Color"))
-                    mat.SetColor("_Color", processColors[colorIndex]);
+                    mat.SetColor("_Color", GetProcessColor(colorIndex));
 
                 materials[colorIndex] = mat;
             }

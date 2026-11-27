@@ -179,6 +179,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PriorityScheduling
   cpu: {fileID: 7286115592629563521}
+  learningPanelMaterial: {fileID: 2100000, guid: bf642c70fc4d44e9936ba0ecb70fa386, type: 2}
   secondsPerBurstUnit: 3.53
 --- !u!114 &6352144996491433554
 MonoBehaviour:

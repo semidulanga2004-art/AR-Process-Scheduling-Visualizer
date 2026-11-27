@@ -15,6 +15,8 @@ public class SchedulingTableUI : MonoBehaviour
     private Dictionary<string, GameObject> processRows =
         new Dictionary<string, GameObject>();
 
+    private bool priorityTable;
+
     private Color normalColor =
         new Color(0.15f, 0.18f, 0.23f, 0.95f);
 
@@ -90,22 +92,24 @@ public class SchedulingTableUI : MonoBehaviour
 
         if (algorithm == "Priority")
         {
+            priorityTable = true;
             headers = new string[]
             {
-                "Process", "Burst Time", "Priority"
+                "Process", "Burst", "Priority", "Start", "Finish", "Status"
             };
 
             data = new string[,]
             {
-                { "P1", "4", "3" },
-                { "P2", "3", "1" },
-                { "P3", "2", "2" },
-                { "P4", "5", "4" },
-                { "P5", "1", "2" }
+                { "P1", "4", "3", "—", "—", "Waiting" },
+                { "P2", "3", "1", "—", "—", "Waiting" },
+                { "P3", "2", "2", "—", "—", "Waiting" },
+                { "P4", "5", "4", "—", "—", "Waiting" },
+                { "P5", "1", "2", "—", "—", "Waiting" }
             };
         }
         else if (algorithm == "RoundRobin")
         {
+            priorityTable = false;
             headers = new string[]
             {
                 "Process", "Remaining Time", "Quantum"
@@ -123,6 +127,7 @@ public class SchedulingTableUI : MonoBehaviour
         
         else if (algorithm == "SRTF")
         {
+            priorityTable = false;
             headers = new string[]
             {
                 "Process", "Remaining", "Arrival", "Burst"
@@ -140,6 +145,7 @@ public class SchedulingTableUI : MonoBehaviour
 
         else
         {
+            priorityTable = false;
             headers = new string[]
             {
                 "Process", "Burst Time", "Waiting Time", "Turnaround"
@@ -199,7 +205,19 @@ public class SchedulingTableUI : MonoBehaviour
             // Create cells in this row
             for (int j = 0; j < headers.Length; j++)
             {
-                CreateCell(row.transform, data[i, j], false);
+                string cellValue = j < data.GetLength(1)
+                    ? data[i, j]
+                    : "—";
+
+                if (j >= data.GetLength(1) && j == data.GetLength(1))
+                {
+                    Debug.LogWarning(
+                        "Table row " + processName + " has fewer values than headers. "
+                        + "Missing cells will be shown as em dashes."
+                    );
+                }
+
+                CreateCell(row.transform, cellValue, false);
             }
 
             processRows.Add(processName, row);
@@ -256,11 +274,40 @@ public class SchedulingTableUI : MonoBehaviour
 
     public void CompleteProcess(string processName)
     {
+        if (priorityTable) return;
         if (processRows.ContainsKey(processName))
         {
             Destroy(processRows[processName]);
             processRows.Remove(processName);
         }
+    }
+
+    public void UpdatePriorityProgress(string processName, int start, int finish, string status)
+    {
+        if (!priorityTable || !processRows.ContainsKey(processName)) return;
+
+        Transform row = processRows[processName].transform;
+        if (row.childCount < 6)
+        {
+            Debug.LogError(
+                "Priority row " + processName + " has " + row.childCount
+                + " cells; expected six before updating progress."
+            );
+            return;
+        }
+
+        TextMeshProUGUI startCell = row.GetChild(3).GetComponent<TextMeshProUGUI>();
+        TextMeshProUGUI finishCell = row.GetChild(4).GetComponent<TextMeshProUGUI>();
+        TextMeshProUGUI statusCell = row.GetChild(5).GetComponent<TextMeshProUGUI>();
+        if (startCell == null || finishCell == null || statusCell == null)
+        {
+            Debug.LogError("Priority row " + processName + " is missing a progress text cell.");
+            return;
+        }
+
+        startCell.text = start.ToString();
+        finishCell.text = finish.ToString();
+        statusCell.text = status;
     }
 
     public void UpdateRemainingTime(string processName, int remaining)
